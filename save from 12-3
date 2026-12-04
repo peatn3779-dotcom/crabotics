@@ -1,0 +1,176 @@
+package org.firstinspires.ftc.teamcode.drive;
+
+
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+
+@TeleOp(group = "drive")
+public class Drive2627 extends OpMode {
+    
+    public ElapsedTime grabTimer;
+    public ElapsedTime grabTimer2;
+    public ElapsedTime speedTimer;
+    public DcMotor tl, tr, bl, br, in, ot;
+    public CRServo fd;
+    //private Servo fresh, king;
+    //private DistanceSensor distance;
+    private boolean clawToggle1 = true;
+    private boolean clawToggle2 = true;
+      boolean overide = true;
+       float armPos = -80;
+       double overidePower1 = 0;
+       float origin = -2;
+       int grabTimer3 = 0;
+       float gravity = 1;
+       float yPosLeft01 = 0;
+       float xPosLeft01 = 0;
+       float xPosRight01 = 0;
+       float yPosRight01 = 0;
+       double speed = 3.0;
+       
+       //float xPosRight01;
+       
+    public void init() {
+        grabTimer = new ElapsedTime(ElapsedTime.Resolution.MILLISECONDS);
+        grabTimer2 = new ElapsedTime(ElapsedTime.Resolution.MILLISECONDS);
+        speedTimer = new ElapsedTime(ElapsedTime.Resolution.MILLISECONDS);
+        tl = hardwareMap.get(DcMotorEx.class, "Tleft");
+        br = hardwareMap.get(DcMotorEx.class, "Bright");
+        tr = hardwareMap.get(DcMotorEx.class, "Tright");
+        bl = hardwareMap.get(DcMotorEx.class, "Bleft");
+        in = hardwareMap.get(DcMotorEx.class, "BallIn"); 
+        ot = hardwareMap.get(DcMotorEx.class, "BallOut");
+        fd = hardwareMap.get(CRServo.class, "FeedBall");
+        
+        //fresh = hardwareMap.get(Servo.class, "clawL");
+        
+        
+        tl.setDirection(DcMotor.Direction.REVERSE);
+        br.setDirection(DcMotor.Direction.REVERSE);
+        tr.setDirection(DcMotor.Direction.REVERSE);
+        bl.setDirection(DcMotor.Direction.REVERSE);
+        
+    }
+
+    public void loop(){
+      // telemetry.addData("position2", poss);
+      // telemetry.update();
+      
+
+if (gamepad1.left_bumper == true)
+{ 
+    fd.setPower(1.0);
+}
+else
+{
+    fd.setPower(0.0);
+}
+if (gamepad1.left_stick_y > 0.2 || gamepad1.left_stick_y < -0.2)
+{
+        yPosLeft01 = gamepad1.left_stick_y; 
+}
+else
+{
+  yPosLeft01 = 0;
+}
+        
+        if (gamepad1.left_stick_x > 0.2 || gamepad1.left_stick_x <-0.2)
+        {
+        xPosLeft01 = gamepad1.left_stick_x;
+        }
+        else
+        {
+          xPosLeft01 = 0;
+        }
+    
+    //ERORS!!!!
+       
+    if (gamepad1.right_stick_x > 0.2 || gamepad1.right_stick_x <-0.2)
+    {
+     xPosRight01 = gamepad1.right_stick_x;
+ }
+     else
+    {
+    xPosRight01 = 0;
+    }
+     
+     
+        if (gamepad1.dpad_up && speedTimer.milliseconds()>350 && speed > 2.0)
+        {
+          speed = speed - 1.0;
+          speedTimer.reset();
+        }
+        telemetry.addData("Timer", speedTimer.milliseconds());
+         telemetry.update();
+        if (gamepad1.dpad_down && speedTimer.milliseconds()>350 && speed < 4.0)
+        {
+          speed = speed + 1.0;
+          speedTimer.reset();
+        }
+        telemetry.addData("Timer", speedTimer.milliseconds());
+         telemetry.update();
+
+    if (gamepad1.right_trigger >= 0.5)
+    {
+          in.setPower(-1);
+    }
+    else 
+    {
+          in.setPower(0);
+    }
+
+    if (gamepad1.right_bumper  == true)
+    {
+        in.setPower(0.5);
+    }
+    else 
+    {
+        in.setPower(0);
+    }
+    
+    if (gamepad1.left_trigger >= 0.5){
+        
+        ot.setPower(3);
+    }
+    else 
+    {
+        ot.setPower(0);
+    }
+
+//Example toggle
+        // if (clawToggle1 && gamepad2.b && grabTimer.milliseconds()>350){
+        //     //open
+        //     //fresh.setPower(1);//05    55  was .54
+        //     clawToggle1 = false;
+        //     grabTimer.reset();
+        // } else if (!clawToggle1 && gamepad2.b && grabTimer.milliseconds()>350
+        //   //closed
+        //   fresh.setPower(0)+02;
+        //     clawToggle1 = true;
+        //     grabTimer.reset();
+        // } 
+        //             telemetry.addData("Timer", grabTimer.milliseconds());
+        // telemetry.update();
+     
+         
+        // double rawDistance = distance.getDistance();
+        // double actualDistance
+        
+        //drive forward
+        tr.setPower(((xPosRight01/speed)/2.0)+((xPosLeft01/speed)/1.25)+(yPosLeft01/speed));
+        br.setPower(((xPosRight01/speed)/2.0)-((xPosLeft01/speed)*1.11)+(yPosLeft01/speed));
+        bl.setPower(((xPosRight01/speed)/2.0)-((xPosLeft01/speed)*1.337)-(yPosLeft01/speed));
+        tl.setPower(((xPosRight01/speed)/2.0)+((xPosLeft01/speed)*1.11)-(yPosLeft01/speed)); 
+          
+    }
+}
+  
